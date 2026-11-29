@@ -7,6 +7,15 @@ version. The publish workflow refuses a tag whose version has no section below.
 
 ## [Unreleased]
 
+## [0.1.0-preview.13] - 2026-11-29
+
+### Fixed
+- Primitives: `ChipPickerControl` caps each chip by the width its parent offers (the measure constraint),
+  not by the dropdown button's current `ActualWidth` (XtremeCRM XU-538). A content-sized picker (an Auto
+  column, a horizontal StackPanel) is only as wide as the chips already allowed, so the old cap could only
+  shrink: a chip that arrived while the button showed just its title stayed clipped at ~35px. With an
+  infinite constraint there is no layout cap; `CalculatedMaxChipWidth` still applies.
+
 ## [0.1.0-preview.12] - 2026-11-27
 
 ### Added
@@ -299,7 +308,8 @@ this first release (XU-898..902). Changes below are relative to the extracted co
   entry point) and the unimplemented default-editor fallback.
 - Primitives: public `ChipPickerControl.WorkingItems`.
 
-[Unreleased]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.12...HEAD
+[Unreleased]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.13...HEAD
+[0.1.0-preview.13]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.12...v0.1.0-preview.13
 [0.1.0-preview.12]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.11...v0.1.0-preview.12
 [0.1.0-preview.11]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.10...v0.1.0-preview.11
 [0.1.0-preview.10]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.9...v0.1.0-preview.10

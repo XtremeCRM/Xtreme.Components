@@ -241,13 +241,34 @@ public sealed partial class ChipPickerControl : UserControl
         UpdateChipMaxWidth();
     }
 
+    // The width the parent offers this control (its measure constraint). Infinite when the host sizes it to its
+    // content (an Auto column, a horizontal StackPanel): then there is no layout limit to fit the chips into.
+    private double _offeredWidth = double.PositiveInfinity;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (Math.Abs(availableSize.Width - _offeredWidth) > 0.5
+            || double.IsInfinity(availableSize.Width) != double.IsInfinity(_offeredWidth))
+        {
+            _offeredWidth = availableSize.Width;
+            UpdateChipMaxWidth();
+        }
+        return base.MeasureOverride(availableSize);
+    }
+
     private void UpdateChipMaxWidth()
     {
         var max = Math.Max(0, CalculatedMaxChipWidth);
-        if (DropdownButton is { ActualWidth: > 0 } button)
+
+        // Room left for chips: the width the layout OFFERS, minus the button's padding/border and a visible
+        // title. Not the button's ActualWidth: a content-sized button is only as wide as the chips already
+        // allowed, so capping by it ratchets down and never recovers (a chip that arrives while the button
+        // shows only its title stays clipped at ~35px).
+        if (DropdownButton is { } button && double.IsFinite(_offeredWidth))
         {
-            // Room left for chips: the button minus its padding/border and a visible title.
-            var room = button.ActualWidth
+            var room = _offeredWidth
+                       - Padding.Left - Padding.Right
+                       - button.Margin.Left - button.Margin.Right
                        - button.Padding.Left - button.Padding.Right
                        - button.BorderThickness.Left - button.BorderThickness.Right
                        - (TitleText is { Visibility: Visibility.Visible } t ? t.ActualWidth + 4 : 0);
