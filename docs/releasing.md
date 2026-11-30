@@ -2,6 +2,29 @@
 
 Every package carries the same version (lockstep SemVer). A release is one tag.
 
+## When to release
+
+By hand, on demand. Nothing depends on a release happening: XtremeCRM, the app these controls
+grew up in, builds this library from source at a pinned commit of `main` and never waits for
+nuget.org (see [Developing against XtremeCRM](../README.md#developing-against-xtremecrm)). So
+`main` normally runs ahead of the latest package.
+
+Cut a release when the community should have what is on `main`: a fix someone asked for, a new
+control, a breaking change that needs announcing, or simply a worthwhile batch of
+`[Unreleased]` notes.
+
+## Between releases
+
+Every change that lands on `main` carries its own notes, so a release is never an archaeology
+job:
+
+- an entry under `## [Unreleased]` in `CHANGELOG.md` (a **Breaking** entry with a migration
+  note for a breaking change);
+- new public members in the project's `PublicAPI.Unshipped.txt`;
+- a bumped `-uno7.N` suffix when `src/Xtreme.WinUI.TableView` changed (see below).
+
+`<Version>` in `Directory.Build.props` does not move between releases.
+
 ## One-time setup (nuget.org Trusted Publishing)
 
 Done once by the nuget.org account owner; nothing is stored in the repository.

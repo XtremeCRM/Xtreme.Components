@@ -106,11 +106,14 @@ docs/       architecture decisions and one page per family
 
 ## Developing against XtremeCRM
 
-XtremeCRM consumes these packages from nuget.org. For same-day work on a control and its
-consumer, clone this repo as a sibling of `XtremeCRM.Uno`
-(`source\repos\Xtreme.Components`): the app's build detects the checkout and switches to
-`ProjectReference` automatically, so Hot Reload keeps working. CI never has the sibling, so it
-always restores the pinned package.
+XtremeCRM builds this library from source, never from nuget.org: its repo pins a commit of
+`main` here (`ClientApps/Xtreme.Components.sha`) and references the projects under `src/`
+directly, locally and in CI. Each XtremeCRM checkout keeps its own git worktree of this repo at
+`ClientApps/.components`, so a control and its consumer are edited, hot-reloaded and shipped
+together: the library commit is pushed to `main` and the pin moves in the same app pull request.
+
+That is why `main` is normally ahead of the latest package. nuget.org releases are cut
+separately, on demand; see [docs/releasing.md](docs/releasing.md).
 
 ## License
 
