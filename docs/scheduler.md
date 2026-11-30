@@ -880,7 +880,12 @@ _scheduler.ToolbarButtonClicked += (_, b) =>
 `ToolbarTrailingContent` (`UIElement?`) puts the host's own element at the far right of the bar, after
 Settings. Use it for buttons that act on the whole control rather than on the schedule, such as "open in
 its own window". It is drawn as given (no toolbar styling), it never moves into the overflow menu, and
-its width counts when the bar decides which custom buttons do. Set it to `null` to remove it.
+its width counts when the bar decides what does. Set it to `null` to remove it.
+
+When the bar is too narrow, its items fold into the More menu in this order: the custom buttons, Today,
+the view switcher, then Visible tiles, Settings and, last, the Adornments dropdown (each of those three
+becomes an entry that opens its own menu or panel from the More button). The date navigation, More and
+the trailing content stay on the bar at any width.
 
 ```csharp
 _scheduler.ToolbarTrailingContent = new Button { Content = new FontIcon { Glyph = "" } };
