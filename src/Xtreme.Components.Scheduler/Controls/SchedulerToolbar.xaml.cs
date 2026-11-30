@@ -28,6 +28,8 @@ public sealed partial class SchedulerToolbar : UserControl
         _toggles = ViewSegmentPanel.Children.OfType<ToggleButton>().ToArray();
         BuildViewDropdown();
         SizeChanged += OnSizeChanged;
+        // The host can change what its trailing content shows (a button appears): fit the bar again.
+        TrailingContentPresenter.SizeChanged += (_, _) => ApplyResponsiveLayout(ActualWidth);
         Loaded += (_, _) => FollowWindow();
     }
 
@@ -246,6 +248,15 @@ public sealed partial class SchedulerToolbar : UserControl
 
         // Custom buttons usually arrive after the first layout pass; re-evaluate overflow against the
         // current width so a newly-added button that doesn't fit lands in the hamburger immediately.
+        ApplyResponsiveLayout(ActualWidth);
+    }
+
+    /// <summary>Show host-supplied content at the far right of the bar, after Settings (null removes it).
+    /// It always stays on the bar: the custom buttons, Today and the view switcher give way to it.</summary>
+    public void SetTrailingContent(UIElement? content)
+    {
+        TrailingContentPresenter.Content = content;
+        TrailingContentPresenter.Visibility = content is null ? Visibility.Collapsed : Visibility.Visible;
         ApplyResponsiveLayout(ActualWidth);
     }
 
@@ -632,7 +643,14 @@ public sealed partial class SchedulerToolbar : UserControl
         var inf = new Size(double.PositiveInfinity, double.PositiveInfinity);
         NavPanel.Measure(inf);
         RightPanel.Measure(inf);
-        return NavPanel.DesiredSize.Width + RightPanel.DesiredSize.Width + minGap + padding <= toolbarWidth;
+        // The host's trailing content has a column of its own (its margin is in its desired width).
+        var trailing = 0d;
+        if (TrailingContentPresenter.Visibility == Visibility.Visible)
+        {
+            TrailingContentPresenter.Measure(inf);
+            trailing = TrailingContentPresenter.DesiredSize.Width;
+        }
+        return NavPanel.DesiredSize.Width + RightPanel.DesiredSize.Width + trailing + minGap + padding <= toolbarWidth;
     }
 
     // The order items spill into the overflow menu: host custom buttons first (the usual culprits),

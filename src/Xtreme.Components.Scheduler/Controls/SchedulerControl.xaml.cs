@@ -129,6 +129,28 @@ public sealed partial class SchedulerControl : UserControl
     public event EventHandler<SchedulerToolbarButton>? ToolbarButtonClicked;
 
     /// <summary>
+    /// Host-supplied content shown at the far right of the toolbar, after Settings: the place for
+    /// buttons that act on the whole control rather than on the schedule (e.g. "open in its own
+    /// window"). Unlike <see cref="ToolbarButtons"/> it is the host's own element, drawn as given, and
+    /// it never moves into the overflow menu. Null (the default) shows nothing.
+    /// </summary>
+    public UIElement? ToolbarTrailingContent
+    {
+        get => _toolbarTrailingContent;
+        set
+        {
+            if (ReferenceEquals(_toolbarTrailingContent, value))
+            {
+                return;
+            }
+            _toolbarTrailingContent = value;
+            Toolbar.SetTrailingContent(value);
+        }
+    }
+
+    private UIElement? _toolbarTrailingContent;
+
+    /// <summary>
     /// Adornment toggle buttons, rendered as their own reactive group on the toolbar — a button row when
     /// wide, an "Adornments" dropdown when narrow — one per template. Handle
     /// <see cref="AdornmentToggleRequested"/> to toggle the clicked adornment on the current selection.

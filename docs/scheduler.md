@@ -875,12 +875,23 @@ _scheduler.ToolbarButtonClicked += (_, b) =>
 };
 ```
 
+### Trailing content
+
+`ToolbarTrailingContent` (`UIElement?`) puts the host's own element at the far right of the bar, after
+Settings. Use it for buttons that act on the whole control rather than on the schedule, such as "open in
+its own window". It is drawn as given (no toolbar styling), it never moves into the overflow menu, and
+its width counts when the bar decides which custom buttons do. Set it to `null` to remove it.
+
+```csharp
+_scheduler.ToolbarTrailingContent = new Button { Content = new FontIcon { Glyph = "" } };
+```
+
 ### Standalone use
 
 `SchedulerToolbar` is public and can be placed on its own: it exposes `Set*` methods to reflect state
 (`SetActiveView`, `SetPeriodLabel`, `SetCurrentDates`, `SetGroupMode`, `SetHideIdle`, `SetShowTiles`,
 `SetTileOptions`, `SetTimeIncrement`, `SetColumnMinWidth`, `SetCornerRadius`, `SetFirstDayOfWeek`,
-`SetWorkHours`, `SetResourceOptionsVisible`, `SetCustomButtons`, `SetAdornmentButtons`) and events for
+`SetWorkHours`, `SetResourceOptionsVisible`, `SetCustomButtons`, `SetAdornmentButtons`, `SetTrailingContent`) and events for
 each user action. Most applications should use the toolbar built into `SchedulerControl`.
 
 The views themselves (Day/Week time grid, Planner, Month, Agenda) are internal: `SchedulerControl` with
@@ -920,6 +931,7 @@ every DP listed and are omitted.
 | `AppointmentRenderer`, `AppointmentTooltipRenderer` | `Func<AppointmentContext, FrameworkElement?>?` | get/set (not DPs) |
 | `ToolbarButtons` | `ObservableCollection<SchedulerToolbarButton>` | get |
 | `ToolbarAdornments` | `ObservableCollection<SchedulerToolbarButton>` | get |
+| `ToolbarTrailingContent` | `UIElement?` | get/set (not a DP) |
 
 ### SchedulerControl events
 

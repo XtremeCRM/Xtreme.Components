@@ -26,7 +26,26 @@
         </Style>
     </UserControl.Resources>
 
+    <!-- Two columns: the bar itself, and the host's trailing content pinned at the far right. The bar
+         gets what is left, so when even its always-on items don't fit it is the bar that clips, never the
+         trailing content. -->
     <Grid Padding="8,6,8,8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Host-supplied trailing content (e.g. window buttons): the last thing on the bar, after
+             Settings. Set through SchedulerControl.ToolbarTrailingContent; collapsed while there is
+             none, so it adds no spacing. It never moves into the overflow menu, and its width counts
+             when the bar decides what does. -->
+        <ContentPresenter x:Name="TrailingContentPresenter"
+                          Grid.Column="1"
+                          Margin="8,0,0,0"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
+
+        <Grid Grid.Column="0">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
@@ -348,5 +367,6 @@
                 </Button.Flyout>
             </Button>
         </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

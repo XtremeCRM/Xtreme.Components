@@ -7,6 +7,13 @@ version. The publish workflow refuses a tag whose version has no section below.
 
 ## [Unreleased]
 
+### Added
+- Scheduler: `SchedulerControl.ToolbarTrailingContent` (`UIElement?`) shows the host's own element at the
+  far right of the toolbar, after Settings (XtremeCRM XU-1402, the "open in its own window" button). It is
+  pinned there in a column of its own: it never moves into the overflow menu, its width counts when the
+  bar decides which custom buttons do, and on a bar too narrow for its always-on items the bar clips
+  rather than the trailing content. `SchedulerToolbar.SetTrailingContent` does the same for standalone use.
+
 ## [0.1.0-preview.13] - 2026-11-29
 
 ### Fixed
