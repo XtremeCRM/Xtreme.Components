@@ -7,6 +7,8 @@ version. The publish workflow refuses a tag whose version has no section below.
 
 ## [Unreleased]
 
+## [0.1.0-preview.14] - 2026-11-30
+
 ### Added
 - Scheduler: `SchedulerControl.ToolbarTrailingContent` (`UIElement?`) shows the host's own element at the
   far right of the toolbar, after Settings (XtremeCRM XU-1402, the "open in its own window" button). It is
@@ -321,7 +323,8 @@ this first release (XU-898..902). Changes below are relative to the extracted co
   entry point) and the unimplemented default-editor fallback.
 - Primitives: public `ChipPickerControl.WorkingItems`.
 
-[Unreleased]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.13...HEAD
+[Unreleased]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.14...HEAD
+[0.1.0-preview.14]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.13...v0.1.0-preview.14
 [0.1.0-preview.13]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.12...v0.1.0-preview.13
 [0.1.0-preview.12]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.11...v0.1.0-preview.12
 [0.1.0-preview.11]: https://github.com/XtremeCRM/Xtreme.Components/compare/v0.1.0-preview.10...v0.1.0-preview.11
