@@ -28,6 +28,9 @@ public sealed partial class SchedulerToolbar : UserControl
         _toggles = ViewSegmentPanel.Children.OfType<ToggleButton>().ToArray();
         BuildViewDropdown();
         SizeChanged += OnSizeChanged;
+        // The host can change what its trailing content shows (a button appears): fit the bar again.
+        TrailingContentPresenter.SizeChanged += (_, _) => ApplyResponsiveLayout(ActualWidth);
+        OverflowMenu.Closed += OnOverflowMenuClosed;
         Loaded += (_, _) => FollowWindow();
     }
 
@@ -169,11 +172,15 @@ public sealed partial class SchedulerToolbar : UserControl
             item.Click += OnTileOptionChanged;
             TileOptionsMenu.Items.Add(item);
         }
-        TilesButton.Visibility = options.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _hasTileOptions = options.Count > 0;
+        TilesButton.Visibility = _hasTileOptions ? Visibility.Visible : Visibility.Collapsed;
 
         // The Tiles button arriving (or leaving) changes the bar's width, so re-run the fit.
         ApplyResponsiveLayout(ActualWidth);
     }
+
+    // True while the host has supplied tile options (the Tiles button shows, or is folded into More).
+    private bool _hasTileOptions;
 
     private void OnTileOptionChanged(object sender, RoutedEventArgs e)
     {
@@ -246,6 +253,15 @@ public sealed partial class SchedulerToolbar : UserControl
 
         // Custom buttons usually arrive after the first layout pass; re-evaluate overflow against the
         // current width so a newly-added button that doesn't fit lands in the hamburger immediately.
+        ApplyResponsiveLayout(ActualWidth);
+    }
+
+    /// <summary>Show host-supplied content at the far right of the bar, after Settings (null removes it).
+    /// It always stays on the bar: the custom buttons, Today and the view switcher give way to it.</summary>
+    public void SetTrailingContent(UIElement? content)
+    {
+        TrailingContentPresenter.Content = content;
+        TrailingContentPresenter.Visibility = content is null ? Visibility.Collapsed : Visibility.Visible;
         ApplyResponsiveLayout(ActualWidth);
     }
 
@@ -591,6 +607,8 @@ public sealed partial class SchedulerToolbar : UserControl
         {
             child.Visibility = Visibility.Visible;
         }
+        TilesButton.Visibility = _hasTileOptions ? Visibility.Visible : Visibility.Collapsed;
+        SettingsButton.Visibility = Visibility.Visible;
         OverflowButton.Visibility = Visibility.Collapsed;
         ShowAdornmentsInline(adornmentsInline);
 
@@ -632,12 +650,21 @@ public sealed partial class SchedulerToolbar : UserControl
         var inf = new Size(double.PositiveInfinity, double.PositiveInfinity);
         NavPanel.Measure(inf);
         RightPanel.Measure(inf);
-        return NavPanel.DesiredSize.Width + RightPanel.DesiredSize.Width + minGap + padding <= toolbarWidth;
+        // The host's trailing content has a column of its own (its margin is in its desired width).
+        var trailing = 0d;
+        if (TrailingContentPresenter.Visibility == Visibility.Visible)
+        {
+            TrailingContentPresenter.Measure(inf);
+            trailing = TrailingContentPresenter.DesiredSize.Width;
+        }
+        return NavPanel.DesiredSize.Width + RightPanel.DesiredSize.Width + trailing + minGap + padding <= toolbarWidth;
     }
 
     // The order items spill into the overflow menu: host custom buttons first (the usual culprits),
-    // then Today, then — only as a last resort on the very narrowest bars — the view switcher. The nav
-    // cluster (prev / date / next) and the Settings gear always stay on the bar.
+    // then Today, then the view switcher, and only on the very narrowest bars the Visible tiles button,
+    // the Settings gear and the Adornments dropdown, which used to be clipped off the right edge there
+    // instead. The nav cluster (prev / date / next), More itself and the host's trailing content always
+    // stay on the bar.
     private IEnumerable<FrameworkElement> CollapseCandidates()
     {
         foreach (var b in CustomButtonPanel.Children.OfType<Button>())
@@ -647,6 +674,16 @@ public sealed partial class SchedulerToolbar : UserControl
         yield return TodayButton;
         // Whichever view switcher is currently shown (segmented when wide, combo when narrow).
         yield return ViewCombo.Visibility == Visibility.Visible ? ViewCombo : (FrameworkElement)ViewSegmented;
+        if (_hasTileOptions)
+        {
+            yield return TilesButton;
+        }
+        yield return SettingsButton;
+        // By now the adornment row has already given way to its dropdown (UpdateOverflow, step 2).
+        if (_adornments.Count > 0)
+        {
+            yield return AdornmentDropdown;
+        }
     }
 
     // Hide the inline item and add an equivalent entry to the overflow menu that runs the same action.
@@ -691,6 +728,53 @@ public sealed partial class SchedulerToolbar : UserControl
             }
             OverflowMenu.Items.Add(sub);
         }
+        else if (ReferenceEquals(item, TilesButton))
+        {
+            OverflowMenu.Items.Add(BuildOpenFlyoutItem("Visible tiles", TileOptionsMenu));
+        }
+        else if (ReferenceEquals(item, SettingsButton))
+        {
+            if (SettingsButton.Flyout is { } settings)
+            {
+                OverflowMenu.Items.Add(BuildOpenFlyoutItem("Settings", settings));
+            }
+        }
+        else if (ReferenceEquals(item, AdornmentDropdown))
+        {
+            OverflowMenu.Items.Add(BuildOpenFlyoutItem("Adornments", AdornmentMenu));
+        }
+    }
+
+    // A More-menu entry for a button that has folded away on the narrowest bars (Visible tiles, Settings,
+    // Adornments): picking it opens that button's own menu or panel from the More button instead. The
+    // button's flyout is reused as it is, so nothing is rebuilt (the adornment menu decodes an image per
+    // entry) and it stays in step with what the host last supplied.
+    private MenuFlyoutItem BuildOpenFlyoutItem(string text, FlyoutBase flyout)
+    {
+        var item = new MenuFlyoutItem { Text = text };
+        item.Click += (_, _) => _flyoutAfterMenu = flyout;
+        return item;
+    }
+
+    // Set by a More-menu entry; opened once that menu has closed (a flyout shown while another is still
+    // closing shuts at once).
+    private FlyoutBase? _flyoutAfterMenu;
+
+    private void OnOverflowMenuClosed(object? sender, object e)
+    {
+        if (_flyoutAfterMenu is not { } flyout)
+        {
+            return;
+        }
+        _flyoutAfterMenu = null;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (OverflowButton.Visibility == Visibility.Visible)
+            {
+                FollowWindow();
+                flyout.ShowAt(OverflowButton);
+            }
+        });
     }
 
     // ---- Date-range picker ---------------------------------------------------------------------
