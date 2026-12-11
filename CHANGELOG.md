@@ -7,6 +7,10 @@ version. The publish workflow refuses a tag whose version has no section below.
 
 ## [Unreleased]
 
+### Changed
+
+- Build against Uno.Sdk 7.0.22 (Uno.WinUI 7.0.65); was 7.0.5.
+
 ## [0.1.0-preview.14] - 2026-11-30
 
 ### Added
