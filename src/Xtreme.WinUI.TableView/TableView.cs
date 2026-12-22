@@ -1264,14 +1264,21 @@ public partial class TableView : ListView
     private void OnScrollContentPresenterPointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
         var pointerPoint = e.GetCurrentPoint(this);
-        var isShiftButton = KeyboardHelper.IsShiftKeyDown();
-        var isHorizontalScroll = isShiftButton || pointerPoint.Properties.IsHorizontalMouseWheel;
+        var isHorizontalWheel = pointerPoint.Properties.IsHorizontalMouseWheel;
+        // The event says whether Shift was held for this notch. The tracked key state alone misses a Shift
+        // pressed while something else had the keyboard (another window, a hosted web view).
+        var isShiftButton = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift) || KeyboardHelper.IsShiftKeyDown();
+        var isHorizontalScroll = isShiftButton || isHorizontalWheel;
 
         if (isHorizontalScroll && _scrollViewer?.ComputedHorizontalScrollBarVisibility is Visibility.Visible)
         {
             e.Handled = true;
-            var mouseWheelDelta = isShiftButton ? -pointerPoint.Properties.MouseWheelDelta : pointerPoint.Properties.MouseWheelDelta;
-            var xOffset = HorizontalOffset + (mouseWheelDelta / 4.0);
+            // Shift + a vertical wheel moves 15% of the visible width per notch (120), the same share a
+            // ScrollViewer uses. A sideways wheel or touchpad already sends its own sideways distance.
+            var scrollDistance = isHorizontalWheel
+                ? pointerPoint.Properties.MouseWheelDelta / 4.0
+                : -pointerPoint.Properties.MouseWheelDelta / 120.0 * _scrollViewer.ViewportWidth * 0.15;
+            var xOffset = HorizontalOffset + scrollDistance;
             SetValue(HorizontalOffsetProperty, Math.Clamp(xOffset, 0, _scrollViewer.ScrollableWidth));
         }
     }

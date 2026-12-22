@@ -10,6 +10,13 @@ version. The publish workflow refuses a tag whose version has no section below.
 ### Changed
 
 - Build against Uno.Sdk 7.0.22 (Uno.WinUI 7.0.65); was 7.0.5.
+- TableView: Shift + mouse wheel scrolls sideways by 15% of the visible width per notch; was a fixed 30 px
+  (XtremeCRM XU-1628).
+
+### Fixed
+
+- TableView: Shift + mouse wheel also works when Shift was pressed while another window or a hosted web view
+  had the keyboard, and Shift no longer reverses a sideways wheel (XtremeCRM XU-1628).
 
 ## [0.1.0-preview.14] - 2026-11-30
 

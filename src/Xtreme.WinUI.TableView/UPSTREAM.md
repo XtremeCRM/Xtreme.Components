@@ -16,8 +16,7 @@ multi-targeting net8/9/10 plus WinAppSDK) is replaced by `Xtreme.WinUI.TableView
 Uno.Sdk like the other libraries in this repository, targets `net11.0` only, and inherits the Uno
 version from `global.json`.
 
-Source changes are limited to Uno-only APIs that Uno 7 removed. All of them are in `#if !WINDOWS`
-branches:
+Source changes are listed below. The first three are for Uno 7 and sit in `#if !WINDOWS` branches:
 
 1. `TableView.cs`, `ShowRowContext` / `ShowCellContext`: Uno 7 removed `FlyoutBase.DataContext`.
    The new `SetFlyoutDataContext` helper sets the row item as the `DataContext` of each
@@ -30,6 +29,10 @@ branches:
    the process from the finalizer thread, because of `GC.RemoveMemoryPressure(0)`. The method now
    returns null, so there is no drag visual, when the header rounds to under one physical pixel.
    Drop this change once Uno fixes the bug.
+4. `TableView.cs`, `OnScrollContentPresenterPointerWheelChanged` (XtremeCRM XU-1628): Shift is read
+   from the wheel event as well as the tracked key state, a notch moves 15% of the visible width
+   instead of 30 px, and Shift no longer reverses a wheel that is already sideways. This one is not
+   Uno-only.
 
 No other file differs from the base tag.
 
